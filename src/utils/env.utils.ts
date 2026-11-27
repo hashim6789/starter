@@ -63,4 +63,32 @@ const parseUrl = (raw: string, name: string): string => {
   }
 };
 
-export { readEnv, parsePort, readOptionalEnv, parseString, parseNodeEnv, parseUrl };
+const parseMongoUrl = (raw: string, name: string): string => {
+  let url: URL;
+
+  try {
+    url = new URL(raw);
+  } catch {
+    return invalid(name, raw, "an absolute MongoDB URL");
+  }
+
+  if (url.protocol !== "mongodb:" && url.protocol !== "mongodb+srv:") {
+    return invalid(name, raw, 'a "mongodb:" or "mongodb+srv:" URL');
+  }
+
+  if (url.pathname === "/" || url.pathname === "") {
+    return invalid(name, raw, "a MongoDB URL with a database name");
+  }
+
+  return raw;
+};
+
+export {
+  readEnv,
+  parsePort,
+  readOptionalEnv,
+  parseString,
+  parseNodeEnv,
+  parseUrl,
+  parseMongoUrl,
+};
